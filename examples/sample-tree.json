@@ -1,0 +1,27 @@
+{
+  "treeId": 1,
+  "rootId": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "parentId": null,
+      "leftChildId": 2,
+      "rightChildId": 3,
+      "value": -1
+    },
+    {
+      "id": 2,
+      "parentId": 1,
+      "leftChildId": null,
+      "rightChildId": null,
+      "value": 2
+    },
+    {
+      "id": 3,
+      "parentId": 1,
+      "leftChildId": null,
+      "rightChildId": null,
+      "value": -1
+    }
+  ]
+}
