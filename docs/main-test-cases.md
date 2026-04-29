@@ -1,10 +1,46 @@
-﻿# 外存化存储、读取与状态管理方案测试说明
+﻿# 测试用例说明文档
 
-本文档用于说明项目的主要测试覆盖，顺序按“存储与读取 -> 状态外存化主场景 -> 算法边界 -> 规模验证”组织。前半部分先说明最核心的 4 类测试；后半部分再按模块列出项目中的其他测试，方便展示完整覆盖情况。
+本文档用于说明项目的主要测试覆盖，顺序按“存储与读取 -> 状态外存化主场景 -> 算法边界 -> 规模验证”组织。前半部分先给出常用测试命令，再说明最核心的 4 类测试；后半部分按模块列出项目中的其他测试，方便展示完整覆盖情况。
 
-## 1. 重点测试
+## 1. 常用测试命令
 
-### 1.1 存储与读取测试
+运行全部默认测试：
+
+```powershell
+mvn test
+```
+
+只运行存储、读取和增量写入相关测试：
+
+```powershell
+mvn "-Dtest=JdbcTreeNodeRepositoryTest,TreeNodeMutationServiceTest,TreeNodeMutationIntegrationTest" test
+```
+
+只运行 DB-backed 状态外存化主场景测试：
+
+```powershell
+mvn "-Dtest=MaxPathSumDbBackedCalculatorIntegrationTest,ImportAndCalculateIntegrationTest" test
+```
+
+只运行规模测试中的 JVM 内存算法验证：
+
+```powershell
+mvn "-Dtest=CalculatorScaleTest" test
+```
+
+开启 MySQL 规模测试：
+
+```powershell
+$env:RUN_DB_SCALE_TESTS="true"
+$env:SCALE_NODE_COUNT="5000"
+mvn "-Dtest=MysqlScaleIntegrationTest" test
+```
+
+说明：MySQL 规模测试默认跳过，只有设置 `RUN_DB_SCALE_TESTS=true` 时才运行。
+
+## 2. 重点测试
+
+### 2.1 存储与读取测试
 
 重点证明：
 
@@ -28,7 +64,7 @@
 - `TreeNodeMutationServiceTest.insertRightChild`
 - `TreeNodeMutationIntegrationTest.insertNodesAndRecalculateMaxPathSum`
 
-### 1.2 状态外存化主场景集成测试
+### 2.2 状态外存化主场景集成测试
 
 重点证明：
 
@@ -52,7 +88,7 @@
 - `MaxPathSumDbBackedCalculatorIntegrationTest.duplicateParentGainUpdateReturnsFalse`
 - `TreeNodeMutationIntegrationTest.insertNodesAndRecalculateMaxPathSum`
 
-### 1.3 算法边界测试
+### 2.3 算法边界测试
 
 重点证明：
 
@@ -76,7 +112,7 @@
 - `MaxPathSumDbBackedCalculatorIntegrationTest.rootNotFoundThrowsRootNotFound`
 - `MaxPathSumCalculatorTest.allNegativeTreeReturnsRealNegativeSum`
 
-### 1.4 规模测试
+### 2.4 规模测试
 
 重点证明：
 
@@ -96,9 +132,9 @@
 - `CalculatorScaleTest.fullBinaryTreeWith8191NodesCompletesAllCalculations`
 - `MysqlScaleIntegrationTest.mysqlChainScaleCalculation`
 
-## 2. 详细测试清单
+## 3. 详细测试清单
 
-### 2.1 存储、导入和读取
+### 3.1 存储、导入和读取
 
 - `JsonUtilTest.readSampleTreeJson`
   - 验证 `examples/sample-tree.json` 可以正确解析。
@@ -121,7 +157,7 @@
 - `JdbcTreeNodeRepositoryTest.insertFindAndDeleteNode`
   - 验证 MySQL 中节点插入、按 `tree_id + node_id` 查询、按 `tree_id` 删除。
 
-### 2.2 状态外存化最大路径和验证场景
+### 3.2 状态外存化最大路径和验证场景
 
 - `ImportAndCalculateIntegrationTest.importSampleTreeAndCalculateMaxPathSum`
   - 验证导入样例树后可以执行 DB-backed 最大路径和计算。
@@ -147,7 +183,7 @@
 - `MaxPathSumDbBackedCalculatorIntegrationTest.duplicateParentGainUpdateReturnsFalse`
   - 验证状态表重复消费防御。
 
-### 2.3 insert-node 增量写入
+### 3.3 insert-node 增量写入
 
 - `TreeNodeMutationServiceTest.insertOrphanNode`
   - 验证插入 root/孤立节点成功。
@@ -185,7 +221,7 @@
 - `TreeNodeMutationIntegrationTest.insertNodesAndRecalculateMaxPathSum`
   - 验证 insert-node 写入后可以重新执行 `calc-max-sum`。
 
-### 2.4 辅助算法测试
+### 3.4 辅助算法测试
 
 - `MaxDepthCalculatorTest.threeNodeTreeDepthIsTwo`
   - 验证普通三节点树最大深度为 2。
@@ -232,7 +268,7 @@
 - `LongestPathCalculatorTest.deepChainDoesNotUseRecursiveCallStack`
   - 验证深链不会触发递归栈溢出。
 
-### 2.5 参考实现和规模测试
+### 3.5 参考实现和规模测试
 
 - `MaxPathSumCalculatorTest.calculateThreeNodeTree`
   - 验证 Deque/Map 参考实现的普通三节点树。
@@ -267,7 +303,7 @@
 - `MysqlScaleIntegrationTest.mysqlChainScaleCalculation`
   - 验证 5000/10000 节点 MySQL 外存链路可跑通。
 
-### 2.6 命令行解析测试
+### 3.6 命令行解析测试
 
 - `CommandParserTest.parseCalcDepth`
   - 验证 `calc-depth` 参数解析。
@@ -281,7 +317,7 @@
 - `CommandParserTest.parseInsertNode`
   - 验证 `insert-node` 参数解析。
 
-## 3. 阅读建议
+## 4. 阅读建议
 
 通常不需要逐个查看所有测试。建议重点关注：
 
@@ -290,7 +326,7 @@
 3. 算法边界测试：证明单节点、单链、负数、全负数都处理正确。
 4. 规模测试：证明深树不会递归栈溢出，MySQL 外存链路可跑通。
 
-## 4. 运行命令
+## 5. 运行命令
 
 普通测试：
 
@@ -313,5 +349,6 @@ $env:RUN_DB_SCALE_TESTS="true"
 $env:SCALE_NODE_COUNT="10000"
 mvn test
 ```
+
 
 
